@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ToastProvider } from "./components/Toast";
@@ -48,12 +49,7 @@ export function App() {
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </main>
-            <footer className="border-t border-stone-200 bg-white py-6 text-center text-xs text-stone-500">
-              <div className="mx-auto max-w-5xl px-4 sm:px-6">
-                Inkwell Blog Platform · Built with React, Express, Prisma &
-                Tailwind CSS
-              </div>
-            </footer>
+            <Footer />
           </div>
         </AuthProvider>
       </ToastProvider>

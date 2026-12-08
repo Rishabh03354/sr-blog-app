@@ -78,28 +78,25 @@ export function BlogListPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      {/* Editorial Hero */}
-      <section className="rounded-3xl border border-stone-200 bg-white px-6 py-8 shadow-xs sm:px-10 sm:py-11">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold tracking-wide text-amber-900">
-              Community Publications
-            </span>
-            <h1 className="font-editorial mt-3 text-3xl leading-tight font-bold tracking-tight text-stone-900 sm:text-4xl">
-              Stories, engineering notes, and thoughtful essays.
+      {/* Header Section */}
+      <section className="rounded-2xl border border-stone-200 bg-white px-6 py-7 shadow-xs sm:px-8 sm:py-9">
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <h1 className="font-editorial text-3xl leading-tight font-bold tracking-tight text-stone-900 sm:text-4xl">
+              Latest Blog Posts
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-stone-600">
-              Read articles published by developers and writers across the
-              community—or sign in to share your own perspective.
+            <p className="mt-2 text-sm leading-relaxed text-stone-600 sm:text-base">
+              Browse articles from writers on the platform, or sign in to write
+              and manage your own posts.
             </p>
           </div>
           <div className="shrink-0">
             <Link
               to={user ? "/create" : "/signup"}
-              className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-stone-800"
+              className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-stone-800"
             >
               <PenSquare className="h-4 w-4" />
-              {user ? "Write an Article" : "Start Writing"}
+              {user ? "Write a Post" : "Start Writing"}
             </Link>
           </div>
         </div>
@@ -107,7 +104,7 @@ export function BlogListPage() {
         {/* Search Bar */}
         <form
           onSubmit={handleSearchSubmit}
-          className="mt-7 flex flex-col gap-2 sm:flex-row"
+          className="mt-6 flex flex-col gap-2 sm:flex-row"
         >
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" />
@@ -115,7 +112,7 @@ export function BlogListPage() {
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search articles by title or content..."
+              placeholder="Search posts by title or content..."
               aria-label="Search blog posts"
               className="w-full rounded-xl border border-stone-300 bg-stone-50 py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:bg-white focus:ring-2 focus:ring-amber-600/20 focus:outline-none"
             />
