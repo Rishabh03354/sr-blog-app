@@ -2,6 +2,11 @@
 
 A responsive full-stack blog publishing platform built with **React**, **TypeScript**, **Tailwind CSS**, **Express.js**, **Prisma**, and **SQLite / PostgreSQL**.
 
+### Live Deployment
+
+- **Frontend (Vercel):** https://sr-blog-app.vercel.app
+- **Backend API (Render + PostgreSQL):** https://sr-blog-api.onrender.com
+
 ---
 
 ## Features
