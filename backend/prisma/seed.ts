@@ -4,103 +4,124 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+export const SAMPLE_AUTHORS = [
+  { name: "Aarav Mehta", email: "aarav.mehta@example.com" },
+  { name: "Priya Nair", email: "priya.nair@example.com" },
+  { name: "Rohan Kulkarni", email: "rohan.kulkarni@example.com" },
+  { name: "Ananya Verma", email: "ananya.verma@example.com" },
+  { name: "Vikram Singh", email: "vikram.singh@example.com" },
+  { name: "Sneha Joshi", email: "sneha.joshi@example.com" },
+];
+
+export const SAMPLE_BLOGS = [
+  {
+    authorEmail: "aarav.mehta@example.com",
+    title: "What debugging CORS at 1 AM actually taught me",
+    content: `Last week I deployed my frontend on Vercel and my backend on Render, opened the live link feeling pretty proud, and immediately saw "Failed to fetch" in red.
+
+Everything worked on localhost, so I spent twenty minutes blaming my database connection string before finally opening the browser Network tab. Sure enough, the API was fine. It was just rejecting requests from the new Vercel domain because CORS_ORIGIN was still pointing to localhost:5173.
+
+After fixing that one environment variable, the whole feed loaded in under a second. Lesson learned: always check the browser console and response headers before rewriting backend code.`,
+  },
+  {
+    authorEmail: "priya.nair@example.com",
+    title: "Why I stopped over-engineering my college side projects",
+    content: `For a long time, every time I started a small web project, I would waste the first three days setting up Docker Compose, Redis, message queues, and five folders of abstractions I did not even need yet. Most of those projects never got finished.
+
+This semester I tried the opposite approach. One clean React frontend, one Express server, and a single SQL schema with two tables. I got the login flow and CRUD routes working in an afternoon, and actually had time left to polish the mobile layout and write proper tests.
+
+Shipping something simple that real people can click around on beats a half-finished architecture diagram every single time.`,
+  },
+  {
+    authorEmail: "rohan.kulkarni@example.com",
+    title: "Sunday filter coffee and cleaning up messy React components",
+    content: `Put on some lo-fi music this morning in Pune with a cup of filter coffee and decided to clean up a React page that had grown to almost 400 lines.
+
+Nothing was technically broken, but scrolling up and down to find where the delete modal state lived was getting annoying. Splitting out a small Pagination component and a separate ConfirmModal made the main page way easier to read.
+
+You do not need a complicated state library for small apps. Most of the time, keeping components focused on one job and naming props clearly solves 90% of the clutter.`,
+  },
+  {
+    authorEmail: "ananya.verma@example.com",
+    title: "Notes on writing auth checks on both frontend and backend",
+    content: `When I first added user login to a project, I thought hiding the Edit and Delete buttons in React was enough. A friend tested my API with curl and updated one of my posts without even opening the browser.
+
+That was a good wake-up call. Hiding buttons in the UI is just for a cleaner user experience. The real security check has to happen on the server, comparing the logged-in user ID from the JWT against the post's authorId before touching the database.
+
+If they do not match, returning a clear 403 Forbidden response keeps things safe no matter how someone calls your endpoints.`,
+  },
+  {
+    authorEmail: "vikram.singh@example.com",
+    title: "Pagination edge cases I missed on my first try",
+    content: `Offset pagination looks trivial on paper until you actually test it with real data.
+
+On my first attempt, deleting the only post on page 2 left the UI stuck on an empty screen with "Page 2 of 1", and searching for a keyword while sitting on page 3 returned zero results because the page number did not reset back to 1.
+
+Resetting the page query parameter whenever a new search is submitted and clamping totalPages to at least 1 fixed both issues cleanly. Small details like that make an app feel solid when someone tests it.`,
+  },
+  {
+    authorEmail: "sneha.joshi@example.com",
+    title: "Switching from scattered sticky notes to a proper reading log",
+    content: `My desk used to be covered in yellow sticky notes with half-written terminal commands, random article links, and bug reminders that I lost every two weeks.
+
+I started keeping short write-ups of whatever I fixed each week in a simple blog format instead. Writing a quick three-paragraph explanation of a problem forces me to actually understand why the fix worked, and searching old posts later saves me from solving the same bug twice.
+
+It does not have to be fancy or long. Even a two-minute read helps future you out.`,
+  },
+  {
+    authorEmail: "aarav.mehta@example.com",
+    title: "Local SQLite vs hosted Postgres for quick iteration",
+    content: `Waiting on remote database connections during local UI tweaks used to slow me down a lot, especially on patchy hostel Wi-Fi.
+
+Using SQLite locally while keeping a matching PostgreSQL schema for production gave me the best of both worlds. Anyone cloning the repository can run the app in less than a minute without installing Postgres locally, and when it goes live on Render, it runs against a real managed Postgres database.`,
+  },
+  {
+    authorEmail: "priya.nair@example.com",
+    title: "Checking mobile layout early saves a lot of rework later",
+    content: `I used to build an entire app on a 15-inch laptop screen and only resize the browser window right before submitting. Every single time, the navbar links wrapped awkwardly and buttons overflowed off the right edge.
+
+Now I keep DevTools open in mobile view while building the header and cards. Spending ten minutes adding a clean mobile menu drawer and responsive padding right at the start is much easier than fixing broken CSS across six pages at the end.`,
+  },
+];
+
 async function main() {
-  const existingUsers = await prisma.user.count();
-  if (existingUsers > 0) {
+  const existingBlogs = await prisma.blog.count();
+  if (existingBlogs > 0) {
     console.log("Database already seeded. Skipping.");
     return;
   }
 
   const passwordHash = await bcrypt.hash("Password123!", 10);
+  const authorMap = new Map<string, number>();
 
-  const alice = await prisma.user.create({
-    data: {
-      name: "Alice Johnson",
-      email: "alice@example.com",
-      passwordHash,
-    },
-  });
-
-  const bob = await prisma.user.create({
-    data: {
-      name: "Bob Sharma",
-      email: "bob@example.com",
-      passwordHash,
-    },
-  });
-
-  const samplePosts = [
-    {
-      title: "Designing Resilient REST APIs with Express and TypeScript",
-      content: `Building maintainable backend services starts with clear boundaries between routing, validation, and data persistence.
-
-When structuring an Express API, separating route definitions from controller logic keeps handlers concise and easy to test. Using Zod for runtime request validation ensures malformed payloads fail fast with predictable 400 responses before touching your database.
-
-Key practices to follow:
-1. Validate every request body, param, and query string at the boundary.
-2. Centralize error handling so controllers stay free of repetitive try/catch boilerplate.
-3. Enforce ownership checks on every mutation endpoint—never rely solely on UI hiding.
-4. Return consistent JSON envelopes for pagination and error responses.`,
-      authorId: alice.id,
-    },
-    {
-      title: "Why Pagination Matters for Public Content Feeds",
-      content: `Loading every record in a single database query works when a table has ten rows, but quickly degrades response latency and memory usage as content grows.
-
-Offset-based pagination with bounded page sizes (for example, 6 to 12 posts per page) gives readers predictable page navigation while protecting both your database and frontend rendering loop.
-
-In our API, every list request returns total item counts, total pages, and next/previous flags so the UI can render crisp, accessible pagination controls across desktop and mobile viewports.`,
-      authorId: alice.id,
-    },
-    {
-      title: "Securing User Sessions with Bcrypt and JSON Web Tokens",
-      content: `Authentication is foundational for any multi-user publishing platform. Passwords should never be stored in plaintext—or with fast hashes like SHA-256. Instead, adaptive hashing algorithms such as bcrypt add a unique salt and configurable work factor.
-
-Once credentials are verified, issuing a signed JWT lets stateless backend services authenticate requests via the Authorization Bearer header. Always strip sensitive fields like passwordHash before returning user objects in API responses.`,
-      authorId: bob.id,
-    },
-    {
-      title: "Responsive Typography: Crafting Comfortable Reading Experiences",
-      content: `A great blog application puts readability first. Long-form technical articles shine when line lengths stay between 60 and 75 characters, line heights breathe comfortably around 1.7, and contrast remains sharp without harsh glare.
-
-On smaller mobile screens, navigation should collapse cleanly into an accessible drawer, action buttons should remain thumb-friendly, and metadata like author names and publish dates should wrap gracefully without horizontal overflow.`,
-      authorId: bob.id,
-    },
-    {
-      title: "From Local SQLite to Cloud PostgreSQL with Prisma",
-      content: `Developer velocity improves dramatically when anyone can clone a repository and boot the full stack in under a minute without provisioning external infrastructure.
-
-By using SQLite for zero-config local development and PostgreSQL for production cloud deployments, you get instant onboarding locally and ACID-compliant relational durability in the cloud.`,
-      authorId: alice.id,
-    },
-    {
-      title: "Building Role & Ownership Guards on Frontend and Backend",
-      content: `Authorization has two halves: user experience and security enforcement.
-
-On the frontend, hiding Edit and Delete controls when the logged-in user is not the author prevents confusion. On the backend, checking that blog.authorId matches the authenticated user ID guarantees that unauthorized requests via curl or Postman are rejected with HTTP 403 Forbidden.`,
-      authorId: bob.id,
-    },
-    {
-      title: "Automated Integration Testing with Vitest and Supertest",
-      content: `Manual click-testing catches visual regressions, while automated API integration tests verify authorization rules, pagination math, and edge cases on every commit.
-
-Using Supertest directly against the Express app lets tests execute rapidly without binding a public network port, verifying signup, login, protected creation, and author-only edits in seconds.`,
-      authorId: alice.id,
-    },
-    {
-      title: "Deploying Full-Stack JavaScript Apps to Render and Vercel",
-      content: `Modern cloud platforms make deploying decoupled frontends and APIs straightforward.
-
-Static Vite React bundles deploy globally on Vercel's edge network with a single rewrite rule for client-side routing, while Express APIs and managed PostgreSQL databases run cleanly on Render or Railway with environment-driven configuration.`,
-      authorId: bob.id,
-    },
-  ];
-
-  for (const post of samplePosts) {
-    await prisma.blog.create({ data: post });
+  for (const author of SAMPLE_AUTHORS) {
+    const user = await prisma.user.upsert({
+      where: { email: author.email },
+      update: {},
+      create: {
+        name: author.name,
+        email: author.email,
+        passwordHash,
+      },
+    });
+    authorMap.set(author.email, user.id);
   }
 
-  console.log("Seeded 2 users and 8 blog posts.");
+  for (const post of SAMPLE_BLOGS) {
+    const authorId = authorMap.get(post.authorEmail);
+    if (!authorId) continue;
+    await prisma.blog.create({
+      data: {
+        title: post.title,
+        content: post.content,
+        authorId,
+      },
+    });
+  }
+
+  console.log(
+    `Seeded ${SAMPLE_AUTHORS.length} authors and ${SAMPLE_BLOGS.length} blog posts.`
+  );
 }
 
 main()
@@ -111,4 +132,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

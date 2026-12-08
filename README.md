@@ -116,8 +116,8 @@ npm run prisma:seed
 ```
 
 > Seeded demo accounts (optional, password: `Password123!`):
-> - `alice@example.com`
-> - `bob@example.com`
+> - `aarav.mehta@example.com`
+> - `priya.nair@example.com`
 
 ### 4. Start Development Servers
 
