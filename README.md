@@ -116,7 +116,13 @@ npm run prisma:seed
 
 ### 4. Start Development Servers
 
-Open two terminals from the repository root:
+Run both backend (`http://localhost:5000`) and frontend (`http://localhost:5173`) together from the repository root:
+
+```bash
+npm run dev
+```
+
+Or run them in two separate terminals:
 
 ```bash
 # Terminal 1 — Backend API (http://localhost:5000)
