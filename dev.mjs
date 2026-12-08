@@ -1,11 +1,29 @@
 import { spawn } from "node:child_process";
+import path from "node:path";
 
-const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
+const rootDir = import.meta.dirname;
 
-function startService(name, args) {
-  const child = spawn(npmCmd, args, {
-    stdio: "inherit",
-    shell: process.platform === "win32",
+const backendScript = path.join(
+  rootDir,
+  "backend",
+  "node_modules",
+  "tsx",
+  "dist",
+  "cli.mjs"
+);
+const frontendScript = path.join(
+  rootDir,
+  "frontend",
+  "node_modules",
+  "vite",
+  "bin",
+  "vite.js"
+);
+
+function startNodeProcess(name, scriptPath, args, cwd) {
+  const child = spawn(process.execPath, [scriptPath, ...args], {
+    cwd,
+    stdio: ["ignore", "inherit", "inherit"],
   });
 
   child.on("exit", (code) => {
@@ -17,8 +35,19 @@ function startService(name, args) {
   return child;
 }
 
-const backend = startService("backend", ["--prefix", "backend", "run", "dev"]);
-const frontend = startService("frontend", ["--prefix", "frontend", "run", "dev"]);
+const backend = startNodeProcess(
+  "backend",
+  backendScript,
+  ["watch", "src/server.ts"],
+  path.join(rootDir, "backend")
+);
+
+const frontend = startNodeProcess(
+  "frontend",
+  frontendScript,
+  [],
+  path.join(rootDir, "frontend")
+);
 
 function shutdown() {
   backend.kill("SIGINT");
