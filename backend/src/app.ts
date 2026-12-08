@@ -32,6 +32,18 @@ export function createApp() {
   );
   app.use(express.json({ limit: "1mb" }));
 
+  app.get("/", (_req, res) => {
+    res.status(200).json({
+      name: "Inkwell Blog API",
+      status: "ok",
+      endpoints: {
+        health: "/api/health",
+        auth: "/api/auth",
+        blogs: "/api/blogs",
+      },
+    });
+  });
+
   app.get("/api/health", (_req, res) => {
     res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
   });
